@@ -42,6 +42,7 @@ desired_packages=(
   zenity  # display GUI msg box from CLI
   libopenblas0  # for nvidia torch
   logrotate  # system (or others) log rotation
+  ffmpeg  # encodes web-image videos in nightly maintenance
 )
 sudo apt-get install -y "${desired_packages[@]}"
 

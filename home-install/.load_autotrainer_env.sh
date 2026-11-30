@@ -1,12 +1,16 @@
-# NB: designed to be sourced from .bashrc, for instance.
+echo -n "Auto-activating auto-trainer-1 conda environment..."
 
-echo -n "Auto-activating auto-trainer-1 conda environment .."
+if [ "$(type -t conda)" != function ]; then
+  __conda_base=$(conda info --base 2>/dev/null) &&
+    . "${__conda_base}/etc/profile.d/conda.sh"
+  unset __conda_base
+fi
 
 if ! conda activate auto-trainer-1
 then
   echo "Could not activate auto-trainer-1 ; has it been created ?" >&2
   echo "Skipping other parts of auto-trainer load environment." >&2
-  exit 0
+  exit 1
 fi
 
 echo " done."
@@ -27,7 +31,7 @@ __prepend_unique() {  # $1 = var name, $2 = entry
   esac
 }
 
-echo -n "Auto-exporting LD_LIBRARY_PATH and LD_PRELOAD with required auto-trainer libs .."
+echo -n "Auto-exporting LD_LIBRARY_PATH and LD_PRELOAD with required auto-trainer libs..."
 
 __gomp="${CONDA_PREFIX}/lib/libgomp.so"
 if [ ! -e "${__gomp}" ]; then
@@ -74,7 +78,7 @@ autotrainer_dump_stack_trace() {
     echo "py-spy missing/not available. You can install it with pip install py-spy" >&2
     return 1
   }
-  echo "Trying to detect auto-trainer main process pid.."
+  echo "Trying to detect auto-trainer main process pid..."
   local -a pids
   mapfile -t pids < <(
     ps -U "${USER}" -ao pid,cmd \
