@@ -32,7 +32,7 @@ sudo hostnamectl set-hostname "${device_name}"
 #
 
 echo "Copying target home and system files ..."
-echo Skipping ./copy_home_files.sh for now.
+./copy_home_files.sh
 ./copy_system_files.sh
 
 #
@@ -84,6 +84,9 @@ sudo service avahi-daemon restart
 # Output for docker container logs
 sudo mkdir -p /autotrainer/logs
 sudo chmod ugo+w /autotrainer/logs
+
+echo "Configuring automatic login and the shared display"
+sudo ./configure_display.sh
 
 echo "Installing spinnaker library"
 ./install_spinnaker.sh
