@@ -31,12 +31,6 @@ sudo hostnamectl set-hostname "${device_name}"
 
 #
 
-echo "Copying target home and system files ..."
-echo Skipping ./copy_home_files.sh for now.
-./copy_system_files.sh
-
-#
-
 desired_packages=(
   avahi-daemon
   libhdf5-serial-dev
@@ -47,9 +41,16 @@ desired_packages=(
   python3.8-venv
   zenity  # display GUI msg box from CLI
   libopenblas0  # for nvidia torch
+  logrotate  # system (or others) log rotation
   ffmpeg  # encodes web-image videos in nightly maintenance
 )
 sudo apt-get install -y "${desired_packages[@]}"
+
+#
+
+echo "Copying target home and system files ..."
+echo Skipping ./copy_home_files.sh for now.
+./copy_system_files.sh
 
 #
 
