@@ -62,6 +62,25 @@ After the first manual start, the services will restart after any reboot or othe
 When logged in, use the NVidia Power Mode item in the upper right of the Desktop to ensure that Power Mode is
 set to 50W (typically defaults to 30W after a fresh installation).
 
+#### Shared Display and NoMachine
+Install NoMachine before running `prepare_autotrainer_unit.sh`, or re-run `sudo ./configure_display.sh` after
+installing it.
+
+The AutoTrainer GUI always runs on the device's own desktop, `:0`. With or without a monitor, GDM logs
+`autotrainer` in automatically and the GUI starts from `~/.config/autostart`. NoMachine shares that same
+desktop. A monitor plugged in later shows the same session, and unplugging it leaves the session running.
+Do not enable `CreateDisplay` in `/usr/NX/etc/server.cfg` or `node.cfg`: it makes NoMachine run a separate
+virtual desktop that no monitor can show, and `gui-session-start.sh` refuses to start there.
+
+Check each new unit once after a reboot:
+
+1. Boot without a monitor. NoMachine connects to a 1920x1080 desktop with the GUI running.
+2. Plug a monitor into the DisplayPort output. It shows the same desktop, and NoMachine still works.
+3. Unplug the monitor. The GUI keeps running and NoMachine still shows it.
+
+If the headless boot has no desktop, run `xrandr` with a monitor attached and check that the output name
+matches `DP-0` in `ConnectedMonitor` and `CustomEDID` in `/etc/X11/xorg.conf`.
+
 ## Details of Automated Preparation
 The following provides details of some of the actions performed in the `prepare_autotrainer_unit.sh` script.
 These should not need to be done manually, but may be useful if some portion of the configuration needs to be updated,
@@ -128,6 +147,19 @@ hostname `agx201`:
    port = [5555]
    txt = ["Command=5557" "Subscriber=5556"]
 ```
+
+#### Automatic Login and Display
+
+`copy_system_files.sh` installs:
+
+- `/etc/gdm3/custom.conf`: automatic login for `autotrainer`, Xorg instead of Wayland, since NoMachine can only share Xorg.
+- `/etc/X11/xorg.conf`: forces a 1920x1080 monitor on `DP-0` (`ConnectedMonitor` and a custom EDID), so `:0`
+  starts at a fixed size whether or not a monitor is attached.
+- `/etc/dconf/`: system defaults, locked, that keep the GNOME session from locking, blanking or sleeping.
+
+`configure_display.sh` then writes the EDID to `/etc/X11/edid-1080p.bin`, runs `dconf update`, sets
+`graphical.target` as the default boot target, comments out `CreateDisplay`, `DisplayOwner` and `DisplayGeometry`
+in the NoMachine config (keeping the first original as `*.cfg.orig`), and restarts NoMachine.
 
 #### Logging for Docker Containers
 
