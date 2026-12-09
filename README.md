@@ -69,7 +69,7 @@ installing it.
 The AutoTrainer GUI always runs on the device's own desktop, `:0`. With or without a monitor, GDM logs
 `autotrainer` in automatically and the GUI starts from `~/.config/autostart`. NoMachine shares that same
 desktop. A monitor plugged in later shows the same session, and unplugging it leaves the session running.
-Do not enable `CreateDisplay` in `/usr/NX/etc/server.cfg` or `node.cfg`: it makes NoMachine run a separate
+Do not enable `CreateDisplay` in `/usr/NX/etc/server.cfg`: it makes NoMachine run a separate
 virtual desktop that no monitor can show, and `gui-session-start.sh` refuses to start there.
 
 Check each new unit once after a reboot:
@@ -159,7 +159,7 @@ hostname `agx201`:
 
 `configure_display.sh` then writes the EDID to `/etc/X11/edid-1080p.bin`, runs `dconf update`, sets
 `graphical.target` as the default boot target, comments out `CreateDisplay`, `DisplayOwner` and `DisplayGeometry`
-in the NoMachine config (keeping the first original as `*.cfg.orig`), and restarts NoMachine.
+in `/usr/NX/etc/server.cfg` (keeping the first original as `server.cfg.orig`), and restarts NoMachine.
 
 #### Logging for Docker Containers
 

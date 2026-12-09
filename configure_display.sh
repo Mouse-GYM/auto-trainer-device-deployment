@@ -29,12 +29,9 @@ then
     # Headless setups enabled CreateDisplay/DisplayOwner, which makes NoMachine run its own
     # virtual display (:1001 and up) that never reaches a monitor. Commenting them out restores
     # the default: share the physical display :0.
-    for cfg in "${nx_etc}/server.cfg" "${nx_etc}/node.cfg"
-    do
-        test -f "${cfg}" || continue
-        cp -n "${cfg}" "${cfg}.orig"
-        sed -i -E 's/^(CreateDisplay|DisplayOwner|DisplayGeometry)[[:space:]]/#&/' "${cfg}"
-    done
+    cfg="${nx_etc}/server.cfg"
+    cp -n "${cfg}" "${cfg}.orig"
+    sed -i -E 's/^(CreateDisplay|DisplayOwner|DisplayGeometry)[[:space:]]/#&/' "${cfg}"
     /usr/NX/bin/nxserver --restart
 else
     echo "NoMachine is not installed (${nx_etc} missing); install it, then re-run $0" >&2
